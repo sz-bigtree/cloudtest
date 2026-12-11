@@ -22,7 +22,7 @@ AI 改完代码先被脚本拦住，而不是等人 review。
 
 | 项 | 失败条件 |
 |----|----------|
-| 文档底座 | 缺 `AGENTS.md`、`docs/windows.md` 或关键 `docs/*` |
+| 文档底座 | 缺 `AGENTS.md`、`README.md`、`docs/mac.md`、`docs/windows.md` 或关键 `docs/*` |
 | 程序入口 | 缺 `serve.py`、`cloudtest/*.py`、`web/` 页面、`vendor/scrcpy-server` |
 | 语法 | `cloudtest` 与 `serve.py` 无法编译 |
 | 协议自测 | 触摸包不是 32 字节、按键包不是 28 字节、滚动一格不是 `08 00`、拆包分不出 session/config/key |

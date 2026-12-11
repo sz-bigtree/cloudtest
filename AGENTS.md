@@ -15,6 +15,7 @@
 | 编码边界 | [docs/coding-standards.md](docs/coding-standards.md) |
 | 已有坑 | [docs/pitfalls.md](docs/pitfalls.md) |
 | 验收 | [docs/harness.md](docs/harness.md) |
+| 在 Mac 上安装并启动 | [docs/mac.md](docs/mac.md) |
 | 在 Windows 上部署 | [docs/windows.md](docs/windows.md) |
 | 长任务进度 | [docs/.harness-state.md](docs/.harness-state.md) |
 

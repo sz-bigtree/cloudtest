@@ -15,6 +15,7 @@
 | 文件 | 作用 |
 |------|------|
 | `serve.py` | 入口，`python3 serve.py`。Windows 用根目录 `start.bat` |
+| `docs/mac.md` | Mac 上从安装到启动的步骤 |
 | `docs/windows.md` | Windows 上从克隆到验收的步骤 |
 | `cloudtest/server.py` | `0.0.0.0:8756`。页面、`/api/devices`、占用、释放、`/ws` |
 | `cloudtest/session.py` | 一台手机一次占用。scrcpy 4.0、端口、释放时 `adb usb` |

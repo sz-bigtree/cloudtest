@@ -29,7 +29,7 @@ echo "== 内网真机 harness =="
 echo "root: $ROOT"
 
 missing=0
-for f in AGENTS.md docs/architecture.md docs/coding-standards.md docs/pitfalls.md docs/harness.md docs/windows.md docs/harness-state.template.md start.bat; do
+for f in AGENTS.md README.md docs/architecture.md docs/coding-standards.md docs/pitfalls.md docs/harness.md docs/mac.md docs/windows.md docs/harness-state.template.md start.bat; do
   if [[ ! -f "$ROOT/$f" ]]; then
     fail "missing $f"
     missing=1
@@ -81,6 +81,10 @@ from cloudtest.protocol import (
 
 touch = pack_touch(0, 1, 2, 1080, 2340)
 assert len(touch) == 32, len(touch)
+assert touch[2:10] == b"\xff" * 8
+assert touch[-8:] == b"\x00\x00\x00\x01\x00\x00\x00\x01"
+up = pack_touch(1, 1, 2, 1080, 2340)
+assert up[-8:] == b"\x00\x00\x00\x01" + b"\x00\x00\x00\x00"
 key = pack_key(3)
 assert len(key) == 28, len(key)
 scroll = pack_scroll(0, 0, 100, 200, 0, 1)

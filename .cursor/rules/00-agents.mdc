@@ -8,12 +8,12 @@ alwaysApply: true
 任何需求、方案、改代码或排 bug 之前：
 
 1. 阅读仓库根目录 `AGENTS.md`
-2. 按任务再读 `docs/`（架构 / 规范 / 踩坑 / harness）。在 Windows 上部署时读 `docs/windows.md`
+2. 按任务再读 `docs/`（架构 / 规范 / 踩坑 / harness）。在 Mac 上安装启动时读 `docs/mac.md`，在 Windows 上部署时读 `docs/windows.md`
 3. 换投屏协议、改默认端口、开机自启、把服务暴露到公网：先给人方案，等人确认再写代码
 4. 服务改 `cloudtest/`，页面改 `web/`
 5. 编码结束后必须跑 `./scripts/harness-check.sh`；失败则修，同一问题最多 3 轮
 6. 新建文件立刻 `git add`，只暂存，不 commit、不 push；不要 `git add -A`
-7. harness、`docs/windows.md`、`.cursor/rules/` 随仓库提交。不要暂存 `docs/.harness-state.md`
+7. harness、`docs/mac.md`、`docs/windows.md`、`.cursor/rules/` 随仓库提交。不要暂存 `docs/.harness-state.md`
 8. 新坑写入 `docs/pitfalls.md`
 
 不要把密钥或 `/Users/` 写进业务代码。用户不必每次提问里重复「请先读 AGENTS.md」。
