@@ -7,4 +7,4 @@
 - Mac：[docs/mac.md](docs/mac.md)
 - Windows：[docs/windows.md](docs/windows.md)
 
-服务启动后，终端会打印同事要打开的地址，必须带 `:8756`。
+服务启动后，终端会打印同事要打开的地址，必须带 `:8756`。停止服务也写在上面两份文档的「停止」一节。

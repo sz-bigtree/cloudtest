@@ -56,3 +56,16 @@ py -3 serve.py --port 8756
 MIUI 上日志里的 `show_touches` / `WRITE_SETTINGS` 权限错误可以忽略，画面和控制仍然可用。
 
 `http://127.0.0.1:8756` 走浏览器自带解码。同事用的局域网 `http://IP:8756` 走页面里的软解。两种地址都要能出画面。
+
+## 7. 停止
+
+在运行 `start.bat` 或 `python` 的窗口里按 `Ctrl+C`。出现「已停止」后，占用的手机会放开。`start.bat` 接着会停在「请按任意键继续」，按一下键关闭窗口。
+
+找不到那个窗口时，在终端执行：
+
+```bat
+netstat -ano | findstr :8756
+taskkill /PID 这里换成上一行最后一列的数字
+```
+
+先不要加 `/F`，这样服务能放开手机。进程还在时，再执行 `taskkill /F /PID 数字`。
