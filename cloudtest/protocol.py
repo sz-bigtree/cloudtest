@@ -20,6 +20,10 @@ ACTION_DOWN = 0
 ACTION_UP = 1
 ACTION_MOVE = 2
 
+# scrcpy treats pointer id -1 as a mouse. Xiaomi drops finger events whose button state is 0.
+POINTER_ID_MOUSE = (1 << 64) - 1
+BUTTON_PRIMARY = 1
+
 # Streamer.java
 PACKET_FLAG_CONFIG = 1 << 62
 PACKET_FLAG_KEY_FRAME = 1 << 61
@@ -42,22 +46,30 @@ KEY_DPAD_RIGHT = 22
 
 
 def pack_touch(action, x, y, width, height, pressure=1.0):
-    """32-byte touch event. Coordinates are in the video frame space."""
+    """32-byte mouse click in the video frame. Pointer id -1 plus the primary button."""
     if action == ACTION_UP:
         pressure = 0.0
+        action_button = BUTTON_PRIMARY
+        buttons = 0
+    elif action == ACTION_MOVE:
+        action_button = 0
+        buttons = BUTTON_PRIMARY
+    else:
+        action_button = BUTTON_PRIMARY
+        buttons = BUTTON_PRIMARY
     pressure_u16 = int(max(0.0, min(1.0, float(pressure))) * 0xFFFF)
     return struct.pack(
         ">BBQiiHHHii",
         TYPE_INJECT_TOUCH,
         action & 0xFF,
-        0,  # pointer id, one finger
+        POINTER_ID_MOUSE,
         int(x),
         int(y),
         int(width) & 0xFFFF,
         int(height) & 0xFFFF,
         pressure_u16,
-        0,
-        0,
+        action_button,
+        buttons,
     )
 
 
