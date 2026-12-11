@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>内网真机</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">公司内网 · 仅限同事调试</p>
+      <h1>内网真机</h1>
+    </div>
+    <p class="host" id="host-line">正在读取这台电脑的地址…</p>
+  </header>
+
+  <main>
+    <section id="list-view">
+      <div class="toolbar">
+        <h2>插在这台电脑上的手机</h2>
+        <button id="refresh" type="button">刷新</button>
+      </div>
+      <div id="cards"></div>
+      <p id="empty" class="empty" hidden></p>
+      <p id="list-error" class="error" hidden></p>
+      <button id="release-all" class="ghost" type="button" hidden>结束本机全部占用</button>
+    </section>
+
+    <section id="session-view" hidden>
+      <div class="session">
+        <div class="stage-col">
+          <div class="bezel">
+            <div class="stage" id="stage">
+              <canvas id="screen" width="360" height="780"></canvas>
+              <p id="stage-status">正在打开画面…</p>
+            </div>
+          </div>
+          <div class="keybar" id="keybar">
+            <button type="button" data-key="4">返回</button>
+            <button type="button" data-key="3">主页</button>
+            <button type="button" data-key="187">最近任务</button>
+            <button type="button" data-key="26">电源</button>
+            <button type="button" data-panel="notifications">通知</button>
+            <button type="button" data-key="25">音量减</button>
+            <button type="button" data-key="24">音量加</button>
+          </div>
+        </div>
+        <aside>
+          <p class="eyebrow">正在使用</p>
+          <h2 id="session-title">手机</h2>
+          <p class="hint">谁先点「开始使用」谁占用。请保持这个页面打开，关掉大约 15 秒后手机会空出来。</p>
+
+          <p class="label">同事在自己的电脑上执行</p>
+          <div class="copybox">
+            <code id="adb-cmd">adb connect …</code>
+            <button id="copy-adb" type="button">复制</button>
+          </div>
+          <p class="hint">第一次连的时候，手机上会弹出 USB 调试授权。在左侧画面里点「允许」，并勾选「始终允许」。之后 Android Studio 的设备列表里会出现这台手机。</p>
+          <p id="adb-warn" class="error" hidden></p>
+
+          <form id="text-form">
+            <input id="text-input" type="text" placeholder="输入文字，发送到手机" autocomplete="off">
+            <button type="submit">发送</button>
+          </form>
+
+          <p id="session-error" class="error" hidden></p>
+          <button id="release" class="danger" type="button">释放手机</button>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
