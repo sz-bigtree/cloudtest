@@ -15,12 +15,19 @@ def find_adb():
     found = shutil.which("adb")
     if found:
         return found
-    home = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
-    if os.path.isfile(home):
-        return home
+    names = ["adb.exe", "adb"] if os.name == "nt" else ["adb"]
+    candidates = []
+    if os.name == "nt":
+        local = os.environ.get("LOCALAPPDATA", "")
+        if local:
+            candidates.append(os.path.join(local, "Android", "Sdk", "platform-tools", "adb.exe"))
+    else:
+        candidates.append(os.path.expanduser("~/Library/Android/sdk/platform-tools/adb"))
     sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if sdk:
-        candidate = os.path.join(sdk, "platform-tools", "adb")
+        for name in names:
+            candidates.append(os.path.join(sdk, "platform-tools", name))
+    for candidate in candidates:
         if os.path.isfile(candidate):
             return candidate
     raise FileNotFoundError("找不到 adb。请安装 Android platform-tools，或设置环境变量 ADB。")

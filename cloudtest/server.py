@@ -10,6 +10,7 @@ import secrets
 import socket
 import struct
 import subprocess
+import sys
 import time
 import urllib.parse
 from pathlib import Path
@@ -34,21 +35,30 @@ def log(message):
     print("[%s] %s" % (time.strftime("%H:%M:%S"), message), flush=True)
 
 
-def lan_ip():
-    try:
-        out = subprocess.check_output(["ipconfig", "getifaddr", "en0"], text=True, timeout=2).strip()
-        if out:
-            return out
-    except Exception:
-        pass
+def _udp_lan_ip(probe):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        sock.connect(("172.20.20.1", 9))
+        sock.connect((probe, 9))
         return sock.getsockname()[0]
     except Exception:
-        return "127.0.0.1"
+        return ""
     finally:
         sock.close()
+
+
+def lan_ip():
+    if sys.platform == "darwin":
+        try:
+            out = subprocess.check_output(["ipconfig", "getifaddr", "en0"], text=True, timeout=2).strip()
+            if out:
+                return out
+        except Exception:
+            pass
+    for probe in ("172.20.20.1", "8.8.8.8"):
+        found = _udp_lan_ip(probe)
+        if found and not found.startswith("127."):
+            return found
+    return "127.0.0.1"
 
 
 def _ws_accept(key):
@@ -406,15 +416,25 @@ def _content_type(name):
     return "application/octet-stream"
 
 
-async def serve(host, port):
-    if not JAR_PATH.is_file():
-        raise SystemExit("缺少投屏组件 %s" % JAR_PATH)
-    adb_bin = find_adb()
-    hub = DeviceHub(adb_bin, str(JAR_PATH))
-    app = App(hub)
-    caffeine = None
+async def _prevent_sleep():
+    """Return a caffeinate process on macOS. On Windows set the execution state."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            es_continuous = 0x80000000
+            es_system_required = 0x00000001
+            es_display_required = 0x00000002
+            ctypes.windll.kernel32.SetThreadExecutionState(
+                es_continuous | es_system_required | es_display_required
+            )
+            return "win32"
+        except Exception:
+            log("未能阻止系统休眠，服务继续运行。")
+            return None
+    if sys.platform != "darwin":
+        return None
     try:
-        caffeine = await asyncio.create_subprocess_exec(
+        return await asyncio.create_subprocess_exec(
             "caffeinate",
             "-im",
             "-w",
@@ -423,21 +443,44 @@ async def serve(host, port):
             stderr=asyncio.subprocess.DEVNULL,
         )
     except FileNotFoundError:
-        caffeine = None
+        return None
+
+
+def _allow_sleep(held):
+    if held == "win32":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
+        except Exception:
+            pass
+        return
+    if held and getattr(held, "returncode", None) is None:
+        held.terminate()
+
+
+async def serve(host, port):
+    if not JAR_PATH.is_file():
+        raise SystemExit("缺少投屏组件 %s" % JAR_PATH)
+    adb_bin = find_adb()
+    hub = DeviceHub(adb_bin, str(JAR_PATH))
+    app = App(hub)
+    held = await _prevent_sleep()
 
     server = await asyncio.start_server(app.handle, host, port)
     address = lan_ip()
     log("内网真机已启动")
     log("同事浏览器打开  http://%s:%s" % (address, port))
-    log("手机保持 USB 连接。这台电脑在服务运行期间不会自动休眠。")
+    if held:
+        log("手机保持 USB 连接。这台电脑在服务运行期间不会自动休眠。")
+    else:
+        log("手机保持 USB 连接。")
 
     try:
         async with server:
             await server.serve_forever()
     finally:
         await hub.close()
-        if caffeine and caffeine.returncode is None:
-            caffeine.terminate()
+        _allow_sleep(held)
 
 
 def main(argv=None):
