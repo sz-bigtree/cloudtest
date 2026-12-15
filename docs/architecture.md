@@ -21,6 +21,8 @@
 | `cloudtest/session.py` | 一台手机一次占用。scrcpy 4.0、端口、释放时 `adb usb` |
 | `cloudtest/protocol.py` | 控制消息打包，视频流拆包 |
 | `cloudtest/adb.py` | 找 `adb`，解析 `adb devices` |
+| `cloudtest/hdc.py` | 找 `hdc`，解析鸿蒙设备 |
+| `cloudtest/harmony.py` | 纯血鸿蒙的 JPEG 投屏、点按、`hdc -s` |
 | `web/` | 中文页面。安全上下文用 WebCodecs，否则用 `h264-worker.js` 软解 |
 | `vendor/scrcpy-server` | 推到手机的 scrcpy 4.0 服务端，与电脑系统无关 |
 
@@ -35,3 +37,5 @@
 ## 占用规则
 
 谁先点「开始使用」谁占用，不登录、不留名。大约 15 秒没有页面连接就释放。释放后远程 adb 端口关闭，下次占用会换一次命令。
+
+`adb devices` 里能看到的手机走安卓。只有 `hdc list targets` 里多出来的纯血鸿蒙走鸿蒙通道。两条通道互不影响。

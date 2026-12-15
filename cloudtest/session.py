@@ -7,11 +7,25 @@ import socket
 import time
 
 from . import adb
+from . import hdc
 from . import protocol
+from .harmony import HarmonySession
 
 SCRCPY_VERSION = "4.0"
 SERVER_REMOTE = "/data/local/tmp/scrcpy-server.jar"
 IDLE_RELEASE_SECONDS = 15
+
+
+def _harmony_model(text):
+    for line in reversed((text or "").splitlines()):
+        line = line.strip()
+        lower = line.lower()
+        if not line or "fail" in lower or "please wait" in lower or "error" in lower:
+            continue
+        if len(line) > 40:
+            continue
+        return line
+    return ""
 
 
 def _port_free(port):
@@ -564,6 +578,7 @@ class DeviceHub:
         self._props = {}
         self._lock = asyncio.Lock()
         Session.on_idle = self._idle_release
+        HarmonySession.on_idle = self._idle_release
 
     async def _idle_release(self, session):
         current = self.sessions.get(session.serial)
@@ -576,8 +591,11 @@ class DeviceHub:
             raise RuntimeError(err or out or "adb devices 失败")
         devices = adb.parse_devices(out)
         for device in devices:
+            device["platform"] = "android"
+        devices.extend(await self._harmony_devices(devices))
+        for device in devices:
             serial = device["serial"]
-            if device["state"] == "device":
+            if device["state"] == "device" and device.get("platform") != "harmony":
                 props = await self._props_for(serial)
                 device.update(props)
             device["busy"] = serial in self.sessions or serial in self.starting
@@ -604,6 +622,40 @@ class DeviceHub:
         self._props[serial] = {"at": time.time(), "props": props}
         return props
 
+    async def _harmony_devices(self, android_devices):
+        binary = hdc.find_hdc()
+        if not binary:
+            return []
+        try:
+            code, out, err = await hdc.run_hdc(binary, "list", "targets", "-v", timeout=8)
+        except Exception as exc:
+            print("[%s] 读取鸿蒙设备失败: %s" % (time.strftime("%H:%M:%S"), exc), flush=True)
+            return []
+        if code != 0 and not out:
+            return []
+        seen = {device["serial"] for device in android_devices}
+        found = []
+        for device in hdc.parse_targets(out or err):
+            if device["serial"] in seen:
+                continue
+            if device["state"] == "device":
+                cached = self._props.get("harmony:" + device["serial"])
+                if cached and time.time() - cached["at"] < 20:
+                    device.update(cached["props"])
+                else:
+                    props = await self._harmony_props(binary, device["serial"])
+                    self._props["harmony:" + device["serial"]] = {"at": time.time(), "props": props}
+                    device.update(props)
+            found.append(device)
+        return found
+
+    async def _harmony_props(self, binary, serial):
+        code, out, _err = await hdc.run_hdc(
+            binary, "-t", serial, "shell", "param", "get", "const.product.name", timeout=8
+        )
+        model = _harmony_model(out if code == 0 else "")
+        return {"model": model or serial, "android": "", "size": ""}
+
     async def occupy(self, serial, token):
         adb.check_serial(serial)
         async with self._lock:
@@ -622,6 +674,23 @@ class DeviceHub:
             ports = self.ports.alloc()
             self.starting.add(serial)
         model = found.get("model") or serial
+        if found.get("platform") == "harmony":
+            binary = hdc.find_hdc()
+            if not binary:
+                self.ports.release(*ports)
+                self.starting.discard(serial)
+                raise RuntimeError("找不到 hdc。请安装 DevEco Studio，或设置环境变量 HDC。")
+            session = HarmonySession(serial, model, token, ports)
+            try:
+                await session.start(binary)
+            except Exception:
+                await session.close(self.adb_bin)
+                self.ports.release(*ports)
+                self.starting.discard(serial)
+                raise
+            self.sessions[serial] = session
+            self.starting.discard(serial)
+            return session
         session = Session(serial, model, token, ports)
         try:
             await session.start(self.adb_bin, self.jar_path)

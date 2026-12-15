@@ -50,7 +50,7 @@ py -3 serve.py --port 8756
 
 1. 在这台 Windows 的浏览器打开终端打印的局域网地址（带 `:8756`），点「开始使用」。
 2. 页面上能看到手机画面，能点按。
-3. 页面上的 `adb connect` 命令可以复制。同事的 Android Studio 执行它之后，设备列表出现这台手机。
+3. 页面上的 `adb connect` 命令可以复制。同事的 Android Studio 执行它之后，设备列表出现这台手机。纯血鸿蒙需要本机有 DevEco Studio 的 `hdc`，页面上的命令是 `hdc -s 电脑IP:端口 list targets`。手机里已经有可用投屏组件时，不必再装 DevEco Testing。还没有时，页面会提示先安装 DevEco Testing。
 4. 用完点「释放手机」。`adb devices` 里这台手机回到 USB 序列号，远程端口关闭。
 
 MIUI 上日志里的 `show_touches` / `WRITE_SETTINGS` 权限错误可以忽略，画面和控制仍然可用。

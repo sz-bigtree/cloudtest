@@ -12,11 +12,13 @@ const stage = document.querySelector("#stage");
 const stageStatus = document.querySelector("#stage-status");
 const sessionTitle = document.querySelector("#session-title");
 const adbCmd = document.querySelector("#adb-cmd");
+const connectHint = document.querySelector("#connect-hint");
 const adbWarn = document.querySelector("#adb-warn");
 const sessionError = document.querySelector("#session-error");
 const ctx = canvas.getContext("2d", { alpha: false });
 let yuvImage = null;
 let software = null;
+let mirror = "android";
 
 let pollTimer = 0;
 let socket = null;
@@ -181,9 +183,10 @@ function renderCards(devices) {
     title.textContent = device.model || device.serial;
     const meta = document.createElement("p");
     meta.className = "meta";
-    meta.textContent = [device.android ? "Android " + device.android : "", device.size || ""]
-      .filter(Boolean)
-      .join(" · ");
+    const system = device.platform === "harmony"
+      ? "鸿蒙"
+      : (device.android ? "Android " + device.android : "");
+    meta.textContent = [system, device.size || ""].filter(Boolean).join(" · ");
     const serial = document.createElement("p");
     serial.className = "serial";
     serial.textContent = device.serial;
@@ -223,14 +226,21 @@ function adbText(data) {
   const here = location.hostname;
   const host = here === "localhost" || here === "127.0.0.1" ? lanHost : here;
   if (!host) return data.adb || "";
+  if (data.platform === "harmony") return "hdc -s " + host + ":" + data.adbPort + " list targets";
   return "adb connect " + host + ":" + data.adbPort;
 }
 
 function enterSession(data) {
   showSession();
   sessionTitle.textContent = data.name || data.model || "手机";
+  mirror = data.platform === "harmony" ? "harmony" : "android";
   const command = adbText(data);
-  adbCmd.textContent = command || "远程 adb 还没准备好";
+  adbCmd.textContent = command || (mirror === "harmony" ? "远程 hdc 还没准备好" : "远程 adb 还没准备好");
+  if (mirror === "harmony") {
+    connectHint.textContent = "同事在自己的电脑上执行上面的命令，能列出这台手机即可。DevEco Studio 使用这个 hdc 地址。服务不会执行会重启手机的 tmode。";
+  } else {
+    connectHint.textContent = "第一次连的时候，手机上会弹出 USB 调试授权。在左侧画面里点「允许」，并勾选「始终允许」。之后 Android Studio 的设备列表里会出现这台手机。";
+  }
   adbWarn.hidden = !data.adbError;
   adbWarn.textContent = data.adbError || "";
   sessionError.hidden = true;
@@ -277,12 +287,18 @@ function openSocket() {
       if (message.type === "screen") {
         videoW = message.width;
         videoH = message.height;
+        mirror = message.platform === "harmony" ? "harmony" : "android";
         stage.style.aspectRatio = message.width + " / " + message.height;
         if (message.name) sessionTitle.textContent = message.name;
       }
       return;
     }
-    onVideo(new Uint8Array(event.data));
+    const bytes = new Uint8Array(event.data);
+    if (mirror === "harmony" || (bytes.length > 2 && bytes[0] === 0xff && bytes[1] === 0xd8)) {
+      drawJpeg(bytes);
+      return;
+    }
+    onVideo(bytes);
   };
   socket.onclose = async () => {
     if (gen !== socketGen || sessionView.hidden) return;
@@ -429,6 +445,33 @@ function drawYuv(yuv, width, height) {
     }
   }
   ctx.putImageData(yuvImage, 0, 0);
+}
+
+let jpegTicket = 0;
+
+function drawJpeg(bytes) {
+  const ticket = ++jpegTicket;
+  const blob = new Blob([bytes], { type: "image/jpeg" });
+  createImageBitmap(blob).then((bitmap) => {
+    if (ticket !== jpegTicket) {
+      bitmap.close();
+      return;
+    }
+    if (!videoW || !videoH) {
+      videoW = bitmap.width;
+      videoH = bitmap.height;
+    }
+    if (canvas.width !== videoW || canvas.height !== videoH) {
+      canvas.width = videoW;
+      canvas.height = videoH;
+    }
+    ctx.drawImage(bitmap, 0, 0, videoW, videoH);
+    bitmap.close();
+    stageStatus.hidden = true;
+  }).catch(() => {
+    stageStatus.hidden = false;
+    stageStatus.textContent = "画面没有画出来。请释放后重新点「开始使用」。";
+  });
 }
 
 function clampByte(value) {

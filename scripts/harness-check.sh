@@ -85,6 +85,15 @@ assert touch[2:10] == b"\xff" * 8
 assert touch[-8:] == b"\x00\x00\x00\x01\x00\x00\x00\x01"
 up = pack_touch(1, 1, 2, 1080, 2340)
 assert up[-8:] == b"\x00\x00\x00\x01" + b"\x00\x00\x00\x00"
+from cloudtest.hdc import agent_filename, agent_is_usable, parse_targets, uitest_uses_unix_socket
+assert uitest_uses_unix_socket("7.0.0.1", "arm64")
+assert not uitest_uses_unix_socket("5.0.0.1", "arm64")
+assert agent_filename("7.0.0.1", "arm64") == "uitest_agent_v1.2.2.so"
+assert agent_is_usable("UITEST_AGENT_LIBRARY@v0.0.0#1.2.2", "uitest_agent_v1.2.2.so")
+assert not agent_is_usable("UITEST_AGENT_LIBRARY@v0.0.0#1.1.10", "uitest_agent_v1.2.2.so")
+assert not agent_is_usable("", "uitest_agent_v1.2.2.so")
+listed = parse_targets("FMR0223A28000366\tUSB\tConnected\tlocalhost\thdc\n")
+assert listed[0]["platform"] == "harmony" and listed[0]["state"] == "device"
 key = pack_key(3)
 assert len(key) == 28, len(key)
 scroll = pack_scroll(0, 0, 100, 200, 0, 1)

@@ -58,6 +58,8 @@ MIUI 上日志里的 `show_touches` / `WRITE_SETTINGS` 权限错误可以忽略�
 
 每台插着手机的 Mac 各自运行一份服务。一台电脑上的服务不用关掉。
 
+纯血鸿蒙需要本机有 DevEco Studio 的 `hdc`。手机里已经有可用投屏组件时，不必再装 DevEco Testing。还没有时，页面会提示先安装 DevEco Testing。`adb devices` 能看到的手机仍按安卓使用。鸿蒙占用后，页面上的命令是 `hdc -s 电脑IP:端口 list targets`。
+
 ## 7. 停止
 
 在运行服务的终端里按 `Ctrl+C`。出现「已停止」后，占用的手机会放开，网页端口 8756 不再监听。

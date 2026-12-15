@@ -51,6 +51,7 @@
 | 占用、scrcpy、远程 adb | `cloudtest/session.py` |
 | 控制字节、视频分包 | `cloudtest/protocol.py` |
 | 查找 adb | `cloudtest/adb.py` |
+| 纯血鸿蒙投屏、`hdc -s` | `cloudtest/harmony.py`、`cloudtest/hdc.py` |
 
 界面和给用户的说明用简体中文。
 

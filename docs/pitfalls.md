@@ -1,5 +1,13 @@
 # 踩坑
 
+## 2026-12-15 纯血鸿蒙投屏
+
+- 本机装了 DevEco Testing 时，占用会先删掉手机里的 `/data/local/tmp/agent.so` 再拷贝。文件还在时直接覆盖会被系统拒绝。本机没装、手机里的组件版本已经够用时不要删。两边都没有时，页面提示先安装 DevEco Testing。`hdc spawn-sub` 会把手机从原来的 hdc 上挪走，投屏端口要开在这个子服务上，否则画面连上就被拆掉。
+- 这不是安卓那条 H.264。安卓占用、点按、`adb connect` 不经过这段代码。
+- `uitest uiInput swipe` 不写速度时大约每秒 600 像素。左右滑动会拖很久，也经常滑不到下一页。左右滑动按手指速度计算，并且不低于每秒 8000 像素；横向滑动距离不够时补到屏幕宽度的大约四成。
+- `hdc tmode port` 会重启手机。远程调试改用 `hdc spawn-sub`，页面上是 `hdc -s 电脑IP:端口 list targets`。释放时只结束本机这个转发进程。对本机执行 `hdc kill` 也会让手机从 USB 列表里消失，恢复时重新插线，不要用它来重连。
+- 手机里旧的 `/data/local/tmp/agent.so` 只能推一张 JPEG。版本号在文件里的 `UITEST_AGENT_LIBRARY@v0.0.0#` 后面，可用版本要达到本次需要的 `uitest_agent_v` 版本。
+
 ## 2026-12-11 网页点屏幕没反应
 
 - `adb connect` 通了只表示调试通道可用。网页上的点击走 scrcpy 控制通道。

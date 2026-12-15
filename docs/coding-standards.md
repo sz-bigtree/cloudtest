@@ -9,4 +9,5 @@
 - 静态文件由 `server.py` 从 `web/` 按请求读取。新的 js/css 放进 `web/` 即可，不要再做一份只含四个路径的白名单。
 - 查找 adb 的顺序：环境变量 `ADB`、`PATH`、本机 SDK、`ANDROID_HOME`。Windows 再找 `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`。不要在源码里写死某一个人的家目录。
 - macOS 用 `caffeinate` 防休眠。Windows 用 `SetThreadExecutionState`，失败只记日志，服务继续。
+- 纯血鸿蒙只写在 `cloudtest/harmony.py` 和 `cloudtest/hdc.py`。不要在安卓的 scrcpy 会话里分支鸿蒙协议。
 - 回复用户用简体中文，陈述要做的事，不要用「不是 X，而是 Y」这种对照句。
